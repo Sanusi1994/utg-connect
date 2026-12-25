@@ -8,7 +8,32 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
-  <style>
+  <script>
+window.dataSdk={
+ async init(handler){
+  const load=async()=>{
+   try{
+    const r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/records?select=*&order=created_at.asc",{headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl"}});
+    if(!r.ok)throw new Error(await r.text());
+    const rows=await r.json();
+    handler.onDataChanged(rows.map(x=>({...x,__backendId:x.id})));
+   }catch(e){console.error(e);if(handler.onDataChangeError)handler.onDataChangeError(e)}
+  };
+  await load(); setInterval(load,5000);
+  return {isOk:true};
+ },
+ async create(record){
+  try{
+   const data={record_type:record.record_type,record_id:record.record_id,author:record.author,role:record.role||"",category:record.category||"",body:record.body,parent_id:record.parent_id||""};
+   const r=await fetch("https://khbwlhsygcthuwktdgrv.supabase.co/rest/v1/records",{method:"POST",headers:{apikey:"sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl","Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(data)});
+   if(!r.ok)throw new Error(await r.text());
+   const rows=await r.json();
+   return {isOk:true,record:{...rows[0],__backendId:rows[0].id}};
+  }catch(e){console.error(e);return {isOk:false,error:e}}
+ }
+};
+</script>
+    <style>
     :root{--green:#0B5D3B;--deep:#083F28;--soft:#E8F3EC;--gold:#C9A227;--goldsoft:#FBF4DC;--ink:#18211C;--muted:#5E6B63;--line:#E1E8E4;--bg:#EEF3F0;--danger:#B42318}
     *{box-sizing:border-box}html,body{margin:0;min-height:100%}
     body,button,input,select,textarea{font-family:"Roboto",sans-serif}
