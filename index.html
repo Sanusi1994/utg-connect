@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UTG Connect</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6f3;color:#14261a}
+header{background:#0b5d2e;color:#fff;padding:14px 16px;position:sticky;top:0}
+header b{font-size:20px} header span{display:block;font-size:12px;color:#ffd84d}
+main{max-width:640px;margin:auto;padding:14px 14px 90px}
+.card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 4px #0002}
+.name{font-weight:bold}.muted{color:#666;font-size:13px}
+.badge{background:#0b5d2e;color:#fff;border-radius:20px;padding:2px 8px;font-size:11px}
+.tag{background:#e7f3ea;color:#0b5d2e;border-radius:20px;padding:3px 9px;font-size:12px}
+button{background:#0b5d2e;color:#fff;border:0;border-radius:10px;padding:9px 14px;cursor:pointer}
+button.light{background:#e7f3ea;color:#0b5d2e}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #ddd}
+nav button{background:none;color:#333} nav button.on{color:#0b5d2e;font-weight:bold}
+.plus{background:#0b5d2e!important;color:#fff!important;width:46px;height:46px;border-radius:50%;font-size:24px}
+.tabs{display:flex;gap:8px;overflow:auto}.tabs button{white-space:nowrap}
+input,textarea,select{width:100%;padding:11px;margin:7px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+.hide{display:none}
+</style></head>
+<body>
+<header><b>UTG Connect</b><span>Connect. Learn. Research.</span></header>
+<main id="app"></main>
+<nav>
+<button data-t="home" class="on">Home</button>
+<button data-t="people">People</button>
+<button class="plus" id="postBtn">+</button>
+<button data-t="jobs">Jobs</button>
+<button data-t="me">Profile</button>
+</nav>
+<script>
+let tab='home';
+let posts=[
+ {n:'Dr. Awa Njie',r:'Lecturer, Geography',v:1,t:'Research',x:'Mangrove restoration in Niumi: our field team mapped 42 hectares this semester. Full PDF coming soon.',l:128},
+ {n:'Musa Jallow',r:'Student, Computer Science L300',v:1,t:'Idea',x:'Building a past papers app for COMP courses. Who wants to join the team? Python and design needed.',l:64},
+ {n:'Fatou Bah',r:'Alumni, Public Health',v:1,t:'Campus',x:'Guest talk Friday at Faraba: careers in public health in The Gambia. Final year students welcome.',l:91}
+];
+let people=[
+ {n:'Dr. Awa Njie',r:'Lecturer, Geography',s:'GIS, Remote Sensing'},
+ {n:'Musa Jallow',r:'Computer Science L300',s:'Python, Web'},
+ {n:'Fatou Bah',r:'Alumni, Public Health',s:'Statistics, SPSS'}
+];
+let jobs=[
+ {t:'GIS Intern',o:'NEA Gambia',p:'Kanifing',d:'Deadline: 15 Jan'},
+ {t:'Research Assistant',o:'UTG Geography',p:'Faraba',d:'Deadline: 20 Jan'},
+ {t:'Masters Scholarship',o:'Chevening',p:'UK',d:'Deadline: 5 Nov'}
+];
+function esc(s){return s.replace(/</g,'&lt;')}
+function render(){
+ let h='';
+ if(tab=='home'){
+  h='<div class="tabs"><button>All</button><button class="light">Research</button><button class="light">Jobs</button><button class="light">Campus</button><button class="light">Events</button></div>';
+  h+=posts.map((p,i)=>`<div class="card"><div class="name">${p.n} ${p.v?'<span class="badge">Verified UTG</span>':''}</div><div class="muted">${p.r}</div><p><span class="tag">${p.t}</span></p><p>${esc(p.x)}</p><button class="light" onclick="like(${i})">Like ${p.l}</button> <button class="light">Comment</button> <button class="light">Share</button></div>`).join('');
+ }
+ if(tab=='people'){
+  h='<input placeholder="Search name, department, skill e.g. GIS">';
+  h+=people.map(p=>`<div class="card"><div class="name">${p.n}</div><div class="muted">${p.r}</div><p>${p.s}</p><button onclick="alert('Connected with ${p.n}')">Connect</button> <button class="light">Message</button></div>`).join('');
+ }
+ if(tab=='jobs'){
+  h='<div class="tabs"><button>Jobs</button><button class="light">Internships</button><button class="light">Scholarships</button><button class="light">Grants</button></div>';
+  h+=jobs.map(j=>`<div class="card"><div class="name">${j.t}</div><div class="muted">${j.o} · ${j.p}</div><p>${j.d}</p><button onclick="alert('Application sent. Good luck!')">Apply</button> <button class="light">Save</button></div>`).join('');
+ }
+ if(tab=='me'){
+  h=`<div class="card"><div class="name" style="font-size:22px">Sanusi Camara <span class="badge">Verified UTG</span></div><div class="muted">Geography Student, University of The Gambia</div><p>Interested in GIS, environment and research in The Gambia.</p><p><span class="tag">GIS</span> <span class="tag">Python</span> <span class="tag">Research</span></p><button>Download CV PDF</button> <button class="light">Edit Profile</button></div>`;
+ }
+ document.getElementById('app').innerHTML=h;
+ document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
+}
+function like(i){posts[i].l++;render()}
+document.querySelectorAll('nav button[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+document.getElementById('postBtn').onclick=()=>{
+ let x=prompt('Share an idea, research, question or fieldwork:');
+ if(x){posts.unshift({n:'Sanusi Camara',r:'Geography Student',v:1,t:'Idea',x:x,l:0});tab='home';render()}
+};
+render();
+</script></body></html>
