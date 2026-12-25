@@ -59,7 +59,7 @@ function enhance(){
    mode=mode==="signup"?"signin":"signup";
    btn.textContent=mode==="signup"?"Create account":"Sign in";
    toggle.textContent=mode==="signup"?"Already have an account? Sign in":"New here? Create account";
-   if(nameInput)nameInput.closest("div").style.display=mode==="signup"?"":"none";
+  if(nameInput){nameInput.closest("div").style.display=mode==="signup"?"":"none";nameInput.required=mode==="signup";}
  };
  form.addEventListener("submit",async e=>{
    if(form.dataset.done)return;
