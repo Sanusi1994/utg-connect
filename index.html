@@ -97,7 +97,8 @@ if(saved&&saved.fullName&&nameInput){nameInput.value=saved.fullName;nameInput.re
    }catch(err){msg.textContent=err.message}
  },true);
 }
-new MutationObserver(enhance).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener("click",e=>{const t=e.target.textContent.trim();if(t==="Log out"||t==="Sign out"||t==="Logout"){localStorage.removeItem("utg_token");localStorage.removeItem("utg_user");}},true);
+  new MutationObserver(enhance).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener("DOMContentLoaded",enhance);
 })();
 </script>
