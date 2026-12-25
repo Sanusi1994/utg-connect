@@ -33,6 +33,72 @@ window.dataSdk={
  }
 };
 </script>
+    <script>
+(function(){
+const URL="https://khbwlhsygcthuwktdgrv.supabase.co";
+const KEY="sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl";
+let mode="signup";
+function enhance(){
+ const btn=[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Enter community");
+ if(!btn)return;
+ const form=btn.closest("form");
+ if(!form||form.dataset.auth)return;
+ form.dataset.auth="1";
+ const nameInput=form.querySelector("input");
+ const roleSelect=form.querySelector("select");
+ if(roleSelect){roleSelect.value="Student";roleSelect.disabled=true}
+ const box=document.createElement("div");
+ box.innerHTML=`<label>Email</label><input id="auth-email" type="email" required placeholder="you@example.com" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:10px">
+ <label>Password</label><input id="auth-pass" type="password" required minlength="6" placeholder="At least 6 characters" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:10px">
+ <p id="auth-msg" style="color:#b00020"></p>
+ <button type="button" id="auth-toggle" style="background:none;border:0;color:#087f3f;cursor:pointer;margin-bottom:12px">Already have an account? Sign in</button>`;
+ btn.parentNode.insertBefore(box,btn);
+ btn.textContent="Create account";
+ const toggle=box.querySelector("#auth-toggle");
+ toggle.onclick=()=>{
+   mode=mode==="signup"?"signin":"signup";
+   btn.textContent=mode==="signup"?"Create account":"Sign in";
+   toggle.textContent=mode==="signup"?"Already have an account? Sign in":"New here? Create account";
+   if(nameInput)nameInput.closest("div").style.display=mode==="signup"?"":"none";
+ };
+ form.addEventListener("submit",async e=>{
+   if(form.dataset.done)return;
+   e.preventDefault();e.stopPropagation();
+   const email=box.querySelector("#auth-email").value.trim();
+   const password=box.querySelector("#auth-pass").value;
+   const msg=box.querySelector("#auth-msg");
+   msg.textContent="Please wait...";
+   try{
+     const endpoint=mode==="signup"?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
+     const r=await fetch(URL+endpoint,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+     const data=await r.json();
+     if(!r.ok)throw new Error(data.msg||data.message||data.error_description||"Authentication failed");
+     const token=data.access_token;
+     const userId=data.user&&data.user.id;
+     if(!token||!userId)throw new Error("Account created. Now sign in.");
+     let fullName=nameInput?nameInput.value.trim():"";
+     if(mode==="signup"){
+       const pr=await fetch(URL+"/rest/v1/profiles",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({id:userId,full_name:fullName,role:"Student"})});
+       if(!pr.ok)throw new Error(await pr.text());
+     }else{
+       const pr=await fetch(URL+"/rest/v1/profiles?id=eq."+userId+"&select=full_name,role",{headers:{apikey:KEY,Authorization:"Bearer "+token}});
+       const rows=await pr.json();
+       if(rows[0])fullName=rows[0].full_name;
+       if(!fullName)fullName=email.split("@")[0];
+     }
+     localStorage.setItem("utg_token",token);
+     localStorage.setItem("utg_user",JSON.stringify({id:userId,email,fullName}));
+     if(nameInput)nameInput.value=fullName;
+     if(roleSelect){roleSelect.disabled=false;roleSelect.value="Student"}
+     form.dataset.done="1";
+     form.requestSubmit();
+   }catch(err){msg.textContent=err.message}
+ },true);
+}
+new MutationObserver(enhance).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener("DOMContentLoaded",enhance);
+})();
+</script>
     <style>
     :root{--green:#0B5D3B;--deep:#083F28;--soft:#E8F3EC;--gold:#C9A227;--goldsoft:#FBF4DC;--ink:#18211C;--muted:#5E6B63;--line:#E1E8E4;--bg:#EEF3F0;--danger:#B42318}
     *{box-sizing:border-box}html,body{margin:0;min-height:100%}
