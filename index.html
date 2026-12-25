@@ -37,7 +37,7 @@ window.dataSdk={
 (function(){
 const URL="https://khbwlhsygcthuwktdgrv.supabase.co";
 const KEY="sb_publishable_ub5Gqbg5Ok81Kvt1WftXqw_iVotMkLl";
-let mode="signup";
+let mode="signup"; if(location.hash.includes("type=recovery")){const p=new URLSearchParams(location.hash.slice(1));const rt=p.get("access_token");history.replaceState(null,"",location.pathname);setTimeout(async()=>{const np=prompt("Enter your new password (at least 6 characters)");if(!np||np.length<6){alert("Password too short. Use the reset link again.");return}const r=await fetch(URL+"/auth/v1/user",{method:"PUT",headers:{apikey:KEY,Authorization:"Bearer "+rt,"Content-Type":"application/json"},body:JSON.stringify({password:np})});alert(r.ok?"Password changed. Now sign in.":"Reset failed. Request a new link.")},500)}
 function enhance(){
  const btn=[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Enter community");
  if(!btn)return;
@@ -51,7 +51,7 @@ function enhance(){
  box.innerHTML=`<label>Email</label><input id="auth-email" type="email" required placeholder="you@example.com" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:10px">
  <label>Password</label><input id="auth-pass" type="password" required minlength="6" placeholder="At least 6 characters" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:10px">
  <p id="auth-msg" style="color:#b00020"></p>
- <button type="button" id="auth-toggle" style="background:none;border:0;color:#087f3f;cursor:pointer;margin-bottom:12px">Already have an account? Sign in</button>`;
+ <button type="button" id="auth-toggle" style="background:none;border:0;color:#087f3f;cursor:pointer;margin-bottom:12px">Already have an account? Sign in</button><button type="button" id="auth-forgot" style="background:none;border:0;color:#087f3f;cursor:pointer;margin-bottom:12px">Forgot password?</button>`;
  btn.parentNode.insertBefore(box,btn);
  btn.textContent="Create account";
  const toggle=box.querySelector("#auth-toggle");
@@ -61,7 +61,7 @@ function enhance(){
    toggle.textContent=mode==="signup"?"Already have an account? Sign in":"New here? Create account";
   if(nameInput){nameInput.closest("div").style.display=mode==="signup"?"":"none";nameInput.required=mode==="signup";}
  };
-  const saved=JSON.parse(localStorage.getItem("utg_user")||"null");
+  box.querySelector("#auth-forgot").onclick=async()=>{const email=box.querySelector("#auth-email").value.trim();const msg=box.querySelector("#auth-msg");if(!email){msg.textContent="Enter your email first, then click Forgot password.";return}msg.textContent="Sending reset email...";const r=await fetch(URL+"/auth/v1/recover",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email,options:{redirect_to:location.origin+location.pathname}})});msg.style.color=r.ok?"#087f3f":"#b00020";msg.textContent=r.ok?"Reset email sent. Check inbox and spam.":"Could not send. Check email and try again."};const saved=JSON.parse(localStorage.getItem("utg_user")||"null");
 if(saved&&saved.fullName&&nameInput){nameInput.value=saved.fullName;nameInput.required=false;box.querySelector("#auth-email").required=false;box.querySelector("#auth-pass").required=false;form.dataset.done="1";setTimeout(()=>form.requestSubmit(),300);}
  form.addEventListener("submit",async e=>{
    if(form.dataset.done)return;
