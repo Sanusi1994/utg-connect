@@ -61,6 +61,8 @@ function enhance(){
    toggle.textContent=mode==="signup"?"Already have an account? Sign in":"New here? Create account";
   if(nameInput){nameInput.closest("div").style.display=mode==="signup"?"":"none";nameInput.required=mode==="signup";}
  };
+  const saved=JSON.parse(localStorage.getItem("utg_user")||"null");
+if(saved&&saved.fullName&&nameInput){nameInput.value=saved.fullName;nameInput.required=false;box.querySelector("#auth-email").required=false;box.querySelector("#auth-pass").required=false;form.dataset.done="1";setTimeout(()=>form.requestSubmit(),300);}
  form.addEventListener("submit",async e=>{
    if(form.dataset.done)return;
    e.preventDefault();e.stopPropagation();
