@@ -59,7 +59,7 @@ async function refreshSession(){let rt=localStorage.getItem("utg_refresh");if(!r
    mode=mode==="signup"?"signin":"signup";
    btn.textContent=mode==="signup"?"Create account":"Sign in";
    toggle.textContent=mode==="signup"?"Already have an account? Sign in":"New here? Create account";
-  if(nameInput){nameInput.closest("div").style.display=mode==="signup"?"":"none";nameInput.required=mode==="signup";}
+  if(nameInput){nameInput.closest("div").style.display=mode==="signup"?"":"none";nameInput.required=mode==="signup";}   if(roleSelect){roleSelect.closest("div").style.display=mode==="signup"?"":"none";}
  };
   box.querySelector("#auth-forgot").onclick=async()=>{const email=box.querySelector("#auth-email").value.trim();const msg=box.querySelector("#auth-msg");if(!email){msg.textContent="Enter your email first, then click Forgot password.";return}msg.textContent="Sending reset email...";const r=await fetch(URL+"/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({email})});msg.style.color=r.ok?"#087f3f":"#b00020";msg.textContent=r.ok?"Reset email sent. Check inbox and spam.":"Could not send. Check email and try again."};const saved=JSON.parse(localStorage.getItem("utg_user")||"null");
 if(saved&&saved.fullName&&nameInput){nameInput.value=saved.fullName;nameInput.required=false;box.querySelector("#auth-email").required=false;box.querySelector("#auth-pass").required=false;form.dataset.done="1";refreshSession().then(()=>form.requestSubmit());}
