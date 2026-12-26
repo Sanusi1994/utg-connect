@@ -187,7 +187,7 @@ document.addEventListener("DOMContentLoaded",enhance);
     ["j4","Scholarships","Master's Scholarship 2027","Sample Foundation","The Gambia","Postgraduate","2027-02-28"],
     ["j5","Grants","Student Field Research Fund","Research Office","UTG","Fieldwork,Research","2026-12-15"]
   ];
-  const state={user:null,tab:"home",feed:"All",job:"Internships",q:"",records:[],ready:false,modal:false,draft:"",type:"idea",thread:null,chat:null,msg:"",read:JSON.parse(localStorage.getItem("utg_read")||"{}"),profiles:[],likes:new Set(),saved:new Set(JSON.parse(localStorage.getItem("utg_saved")||"[]")),connections:new Set(JSON.parse(localStorage.getItem("utg_conn")||"[]")),busy:false,notifRead:+localStorage.getItem("utg_notif")||0,notifSeen:0, editProfile:false,viewUser:null};
+  const state={user:null,tab:"home",feed:"All",job:"Internships",q:"",records:[],ready:false,modal:false,draft:"",type:"idea",thread:null,chat:null,msg:"",read:JSON.parse(localStorage.getItem("utg_read")||"{}"),profiles:[],likes:new Set(),saved:new Set(JSON.parse(localStorage.getItem("utg_saved")||"[]")),connections:new Set(),busy:false,notifRead:+localStorage.getItem("utg_notif")||0,notifSeen:0, editProfile:false,viewUser:null};
   let toastTimer;
   function toast(message){let el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
   function draw(){ $("#app").innerHTML=state.user?appView():entryView();lucide.createIcons();let cb=$("#chat-box");if(cb)cb.scrollTop=cb.scrollHeight }
