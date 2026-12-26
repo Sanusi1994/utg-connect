@@ -88,7 +88,7 @@ if(saved&&saved.fullName&&nameInput){nameInput.value=saved.fullName;nameInput.re
        if(rows[0])fullName=rows[0].full_name;
        if(!fullName)fullName=email.split("@")[0];
      }
-     localStorage.setItem("utg_token",token);
+     localStorage.setItem("utg_token",token);if(data.refresh_token)localStorage.setItem("utg_refresh",data.refresh_token);
      localStorage.setItem("utg_user",JSON.stringify({id:userId,email,fullName}));
      if(nameInput)nameInput.value=fullName;
      if(roleSelect){roleSelect.disabled=false;roleSelect.value="Student"}
@@ -98,7 +98,7 @@ if(saved&&saved.fullName&&nameInput){nameInput.value=saved.fullName;nameInput.re
  },true);
 }
 document.addEventListener("click",e=>{const t=e.target.textContent.trim();if(t==="Log out"||t==="Sign out"||t==="Logout"){localStorage.removeItem("utg_token");localStorage.removeItem("utg_user");localStorage.removeItem("utg_refresh");localStorage.removeItem("utg_refresh");localStorage.removeItem("utg_refresh");localStorage.removeItem("utg_refresh");}},true);
-  new MutationObserver(enhance).observe(document.documentElement,{childList:true,subtree:true});
+  const _fetch=window.fetch;window.fetch=async(...a)=>{let r=await _fetch(...a);if(r.status!==401||!localStorage.getItem("utg_refresh"))return r;let rr=await _fetch(URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:localStorage.getItem("utg_refresh")})});if(!rr.ok){localStorage.removeItem("utg_token");localStorage.removeItem("utg_refresh");return r}let d=await rr.json();localStorage.setItem("utg_token",d.access_token);if(d.refresh_token)localStorage.setItem("utg_refresh",d.refresh_token);if(a[1]&&a[1].headers){let h={...a[1].headers};if(h.Authorization)h.Authorization="Bearer "+d.access_token;a[1]={...a[1],headers:h}}return _fetch(...a)};new MutationObserver(enhance).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener("DOMContentLoaded",enhance);
 })();
 </script>
